@@ -44,6 +44,8 @@
     shortcutDesc: document.getElementById('shortcutDesc'),
     shortcutKey: document.getElementById('shortcutKey'),
     footerLocal: document.getElementById('footerLocal'),
+    footerSponsorLink: document.getElementById('footerSponsor'),
+    footerSponsor: document.querySelector('#footerSponsor span'),
     footerGithub: document.querySelector('#footerGithub span'),
   };
 
@@ -224,6 +226,8 @@
 
     // Footer
     els.footerLocal.textContent = t.footerLocal;
+    if (els.footerSponsor) els.footerSponsor.textContent = t.footerSponsor;
+    if (els.footerSponsorLink) els.footerSponsorLink.title = t.footerSponsorTitle;
     els.footerGithub.textContent = t.footerGithub;
   }
 

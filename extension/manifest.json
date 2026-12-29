@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "PreservesPitch YT",
+  "name": "Cassette Pitch — Pitch & Speed for YouTube",
   "version": "2.0.0",
   "description": "Cassette-style pitch shifting for YouTube with fine speed control, semitone readout, shortcut, and built-in speed menu toggle.",
   "permissions": ["storage"],
   "host_permissions": ["*://*.youtube.com/*"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "PreservesPitch YT",
+    "default_title": "Cassette Pitch",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

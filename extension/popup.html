@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PreservesPitch YT</title>
+  <title>Cassette Pitch</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="popup.css" />
 </head>
@@ -63,7 +63,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1 class="brand-title" id="appTitle">PreservesPitch YT</h1>
+          <h1 class="brand-title" id="appTitle">Cassette Pitch</h1>
           <div class="brand-status">
             <span class="status-dot" id="statusDot" aria-hidden="true"></span>
             <span class="status-text" id="statusText">Connected to YouTube</span>
@@ -254,18 +254,33 @@
       data-refract-blur="9"
     >
       <span class="footer-meta tnum" id="footerLocal">v2.0 · Local only</span>
-      <a
-        class="footer-link"
-        id="footerGithub"
-        href="https://github.com/j7x69/PreservesPitchYT"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span>GitHub</span>
-        <svg viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true">
-          <path d="M3.5 8.5L8.5 3.5M4.5 3.5h4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
+      <div class="footer-links">
+        <a
+          class="footer-link footer-sponsor"
+          id="footerSponsor"
+          href="https://github.com/sponsors/j7x69"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Support development on GitHub Sponsors"
+        >
+          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true">
+            <path d="M6 10.2S1.8 7.5 1.8 4.4A2.3 2.3 0 0 1 6 3.1a2.3 2.3 0 0 1 4.2 1.3C10.2 7.5 6 10.2 6 10.2Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+          </svg>
+          <span>Sponsor</span>
+        </a>
+        <a
+          class="footer-link"
+          id="footerGithub"
+          href="https://github.com/j7x69/Cassette-Pitch"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>GitHub</span>
+          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L8.5 3.5M4.5 3.5h4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
     </footer>
   </div>
 

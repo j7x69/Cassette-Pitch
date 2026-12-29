@@ -1,11 +1,11 @@
-# PreservesPitch YT
+# Cassette Pitch — Pitch & Speed for YouTube
 
-![PreservesPitch YT Banner](store-assets/promo-marquee-1400x560.png)
+![Cassette Pitch Banner](store-assets/promo-marquee-1400x560.png)
 
 **Cassette-style pitch shifting (`preservesPitch = false`) for YouTube and YouTube Music.**  
 Speed up for a brighter, higher-pitched sound or slow down for a deeper, analog tape vibe — smoothly and without audio stutter.
 
-**[Install on Chrome Web Store →](https://chromewebstore.google.com/detail/preservespitch-yt/lfkbicpjobfdknmmaggfammfnieigpji)**
+**[Install on Chrome Web Store →](https://chromewebstore.google.com/detail/preservespitch-yt/lfkbicpjobfdknmmaggfammfnieigpji)** · **[Sponsor on GitHub ♥](https://github.com/sponsors/j7x69)**
 
 ---
 
@@ -33,14 +33,16 @@ Speed up for a brighter, higher-pitched sound or slow down for a deeper, analog 
 HTML5 `<video>` elements expose a boolean `preservesPitch` property:
 
 - **`true` (YouTube default):** Browser time-stretches audio so vocal/music pitch stays locked regardless of `playbackRate`.
-- **`false` (Cassette Effect):** Pitch scales naturally with playback speed — faster playback raises pitch, slower playback lowers pitch, just like analog tape or vinyl.
+- **`false` (Cassette Pitch):** Pitch scales naturally with playback speed — faster playback raises pitch, slower playback lowers pitch, just like analog tape or vinyl.
 
 ---
 
 ## Repository Structure
 
 ```text
-PreservesPitchYT/
+Cassette-Pitch/
+├── .github/
+│   └── FUNDING.yml               # GitHub Sponsors config
 ├── extension/                    # Unpacked Manifest V3 source (Load unpacked here)
 │   ├── manifest.json             # MV3 config (permissions: ["storage"] only)
 │   ├── background.js             # Defaults, ON badge sync & Alt+Shift+P shortcut
@@ -58,7 +60,7 @@ PreservesPitchYT/
 ├── store-assets/                 # Chrome Web Store screenshots (1280x800) & promo tiles
 ├── docs/
 │   └── CHROME_WEB_STORE.md       # Ready-to-paste CWS listing & review justifications
-├── PreservesPitchYT-Extension.zip
+├── CassettePitch-Extension.zip
 ├── PRIVACY.md
 └── README.md
 ```
@@ -97,6 +99,10 @@ if (video) {
 
 ---
 
+## Support
+
+Cassette Pitch is free, open-source, and ad-free. If it makes your music sessions better, you can support ongoing development via **[GitHub Sponsors](https://github.com/sponsors/j7x69)**.
+
 ## Privacy
 
-PreservesPitch YT runs 100% locally and collects zero user data. Read the full [Privacy Policy](PRIVACY.md).
+Cassette Pitch runs 100% locally and collects zero user data. Read the full [Privacy Policy](PRIVACY.md).

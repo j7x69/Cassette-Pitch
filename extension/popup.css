@@ -743,6 +743,12 @@ body.is-enabled .speed-slider {
   color: var(--label-2);
 }
 
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .footer-link {
   display: inline-flex;
   align-items: center;
@@ -754,6 +760,10 @@ body.is-enabled .speed-slider {
   padding: 2px 6px;
   border-radius: var(--r-pill);
   transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.footer-sponsor svg {
+  color: var(--tint-text);
 }
 
 .footer-link:hover {

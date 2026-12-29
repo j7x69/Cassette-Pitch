@@ -5,7 +5,7 @@
 
   const DICT = {
     vi: {
-      appName: 'PreservesPitch YT',
+      appName: 'Cassette Pitch',
       statusConnected: 'YouTube đã kết nối',
       statusMusic: 'YouTube Music',
       statusNoTab: 'Toàn cục · chưa mở YouTube',
@@ -31,6 +31,8 @@
       shortcutDesc: 'Bật/tắt từ bất kỳ tab nào',
       shortcutActionAria: 'Mở trang chỉnh phím tắt Chrome',
       footerLocal: 'v2.0 · Chỉ lưu cục bộ',
+      footerSponsor: 'Ủng hộ',
+      footerSponsorTitle: 'Ủng hộ tác giả qua GitHub Sponsors',
       footerGithub: 'GitHub',
       langSwitchTitle: 'Đổi ngôn ngữ (VI / EN)',
       themeTitles: {
@@ -42,7 +44,7 @@
       noVideoHint: 'Mở một video YouTube để điều chỉnh tốc độ trực tiếp.',
     },
     en: {
-      appName: 'PreservesPitch YT',
+      appName: 'Cassette Pitch',
       statusConnected: 'Connected to YouTube',
       statusMusic: 'YouTube Music',
       statusNoTab: 'Global · open YouTube for speed',
@@ -68,6 +70,8 @@
       shortcutDesc: 'Toggle from any browser tab',
       shortcutActionAria: 'Open Chrome keyboard shortcuts',
       footerLocal: 'v2.0 · Local only',
+      footerSponsor: 'Sponsor',
+      footerSponsorTitle: 'Support development on GitHub Sponsors',
       footerGithub: 'GitHub',
       langSwitchTitle: 'Switch language (EN / VI)',
       themeTitles: {

@@ -8,7 +8,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $extDir = Join-Path $repoRoot 'extension'
-$zipPath = Join-Path $repoRoot 'PreservesPitchYT-Extension.zip'
+$zipPath = Join-Path $repoRoot 'CassettePitch-Extension.zip'
 
 if (-not (Test-Path (Join-Path $extDir 'manifest.json'))) {
     throw "manifest.json not found in $extDir"
