@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PreservesPitch YT",
   "version": "2.0.0",
-  "description": "Cassette-style pitch shifting for YouTube with fine speed control, semitone readout, shortcut, and built-in Playback speed menu toggle.",
+  "description": "Cassette-style pitch shifting for YouTube with fine speed control, semitone readout, shortcut, and built-in speed menu toggle.",
   "permissions": ["storage"],
   "host_permissions": ["*://*.youtube.com/*"],
   "action": {
