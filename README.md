@@ -1,32 +1,102 @@
-# PreservesPitch for Youtube
-Tính năng **`preservesPitch = false`** trên thẻ `<video>` của HTML5 dùng để điều khiển cách âm thanh thay đổi khi bạn chỉnh tốc độ phát (`playbackRate`).
+# PreservesPitch YT
 
-* **Khi để mặc định (`true`):** YouTube sẽ tự động giữ nguyên cao độ giọng nói/âm nhạc dù bạn có chỉnh tốc độ phát lên 1.5x hay 2x (tránh tình trạng giọng bị bóp méo thành giọng sóc chuột).
-* **Khi đặt thành `false`:** Cao độ của âm thanh sẽ thay đổi trực tiếp theo tốc độ phát (tăng tốc độ thì giọng sẽ bị cao và nhanh hơn, giảm tốc độ thì giọng sẽ trầm và chậm lại — giống như hiệu ứng tua nhanh/chậm của băng cassette cũ).
+![PreservesPitch YT Banner](store-assets/promo-marquee-1400x560.png)
 
-### Cách áp dụng `preservesPitch = false` cho YouTube bằng Console:
+**Cassette-style pitch shifting (`preservesPitch = false`) for YouTube and YouTube Music.**  
+Speed up for a brighter, higher-pitched sound or slow down for a deeper, analog tape vibe — smoothly and without audio stutter.
 
-Nếu bạn muốn trải nghiệm hiệu ứng này trên một video YouTube bất kỳ, bạn có thể làm theo các bước sau:
+**[Install on Chrome Web Store →](https://chromewebstore.google.com/detail/preservespitch-yt/lfkbicpjobfdknmmaggfammfnieigpji)**
 
-1. Mở video YouTube cần xem trên trình duyệt máy tính.
-2. Nhấn phím `F12` (hoặc chuột phải chọn **Inspect / Kiểm tra**) rồi chuyển sang tab **Console**.
-3. Dán đoạn mã sau vào và nhấn `Enter`:
-4. LƯU Ý: nếu console không cho paste thì ghi `allow pasting` trước khi paste
+---
+
+## Preview
+
+| Smoked Liquid Glass UI | Native YouTube Speed Menu | Light Mode & Privacy |
+| :---: | :---: | :---: |
+| ![Liquid Glass Popup](store-assets/01-hero-liquid-glass.png) | ![YouTube Menu Sync](store-assets/02-youtube-menu-sync.png) | ![Light Mode & Privacy](store-assets/03-light-mode-privacy.png) |
+
+---
+
+## Features (v2.0.0)
+
+- **Native YouTube Playback speed toggle** — Flip **Cassette Pitch** directly inside YouTube's gear **Settings → Playback speed** menu (supports both YouTube's Variable Speed slider panel and classic radio list). Can be turned off anytime in Options.
+- **Two-way YouTube player sync** — Speed changes in the popup update YouTube's native player UI, while a lightweight `MAIN`-world guard ensures YouTube never resets `preservesPitch` back to `true` when you drag sliders or click native presets (`1.0`, `1.25`, `1.5`, `2.0`, `3.0`).
+- **Fine speed & semitone readout** — Smooth `0.25× – 3.00×` range slider (`0.05×` steps), `−0.05` / `Reset 1×` / `+0.05` nudges, 6 quick presets (`0.5×`, `0.8×`, `1×`, `1.25×`, `1.5×`, `2×`), and live pitch shift calculation in semitones (`12 × log2(rate)`).
+- **Global keyboard shortcut & badge** — Toggle anywhere with `Alt+Shift+P` (customizable at `chrome://extensions/shortcuts`) with a live **`ON`** toolbar badge.
+- **Smoked Liquid Glass UI** — Monochrome translucent chrome with local Chromium SVG refraction, automatic **Light / Dark** theme, **English / Vietnamese** switcher, full keyboard focus accessibility, and `prefers-reduced-transparency` / `prefers-reduced-motion` fallbacks.
+- **Minimal permission & ultra-low memory** — Requests **only `storage`** (no `tabs`, no `scripting`, no network requests, no analytics). Uses ~0.18 MB on YouTube tabs; service worker sleeps to 0 MB when idle.
+
+---
+
+## How `preservesPitch` Works
+
+HTML5 `<video>` elements expose a boolean `preservesPitch` property:
+
+- **`true` (YouTube default):** Browser time-stretches audio so vocal/music pitch stays locked regardless of `playbackRate`.
+- **`false` (Cassette Effect):** Pitch scales naturally with playback speed — faster playback raises pitch, slower playback lowers pitch, just like analog tape or vinyl.
+
+---
+
+## Repository Structure
+
+```text
+PreservesPitchYT/
+├── extension/                    # Unpacked Manifest V3 source (Load unpacked here)
+│   ├── manifest.json             # MV3 config (permissions: ["storage"] only)
+│   ├── background.js             # Defaults, ON badge sync & Alt+Shift+P shortcut
+│   ├── content-main.js           # MAIN-world pitch guard & YouTube native speed sync
+│   ├── content.js                # Isolated bridge & YouTube Playback speed menu toggle
+│   ├── player-menu.css           # Native-matching styling for injected YouTube row
+│   ├── popup.html / popup.css / popup.js
+│   ├── tokens.css                # Light/Dark monochrome glass tokens & a11y fallbacks
+│   ├── refraction.js             # Local Chromium-only SVG bezel refraction
+│   ├── i18n.js                   # EN / VI strings & semitone formatter
+│   └── icons/                    # Supersampled icons (16, 32, 48, 128)
+├── scripts/
+│   ├── generate-icons.ps1        # Regenerates icons into extension/icons/
+│   └── build-zip.ps1             # Builds clean Chrome Web Store ZIP
+├── store-assets/                 # Chrome Web Store screenshots (1280x800) & promo tiles
+├── docs/
+│   └── CHROME_WEB_STORE.md       # Ready-to-paste CWS listing & review justifications
+├── PreservesPitchYT-Extension.zip
+├── PRIVACY.md
+└── README.md
+```
+
+---
+
+## Local Development & Packaging
+
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select the `extension/` folder.
+3. To regenerate icons or rebuild the Chrome Web Store archive on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generate-icons.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\build-zip.ps1
+```
+
+---
+
+## Quick Console Snippet (Without Installing the Extension)
+
+If you want to test the effect once on a single YouTube video:
+
+1. Open a YouTube video, press `F12`, and switch to **Console** (type `allow pasting` first if Chrome blocks pasting).
+2. Paste and press `Enter`:
 
 ```javascript
 const video = document.querySelector('video');
 if (video) {
-    video.preservesPitch = false;
-    video.mozPreservesPitch = false;    // Cho một số trình duyệt cũ / Firefox
-    video.webkitPreservesPitch = false; // Cho Safari / Chrome cũ
-    console.log("disable preservesPitch successfully!");
+  video.preservesPitch = false;
+  video.mozPreservesPitch = false;
+  video.webkitPreservesPitch = false;
+  console.log('Disabled preservesPitch successfully!');
 }
-
 ```
 
-4. Sau đó, mỗi khi bạn thay đổi tốc độ phát trên YouTube (ví dụ chỉnh lên `1.25x` hoặc `1.5x`), âm thanh sẽ thay đổi cả về độ cao lẫn tốc độ.
+---
 
-*Lưu ý:* Mỗi khi chuyển sang video khác hoặc tải lại trang (F5), thẻ video sẽ được tạo mới và bạn sẽ cần chạy lại đoạn mã trên hoặc cài các tiện ích mở rộng (Userscript như Tampermonkey) để tự động hóa việc này nếu muốn dùng thường xuyên.
+## Privacy
 
-## đã có bản extension.. không cần copy vào console nữa!
-# https://chromewebstore.google.com/detail/preservespitch-yt/lfkbicpjobfdknmmaggfammfnieigpji?authuser=0&hl=en-GB
+PreservesPitch YT runs 100% locally and collects zero user data. Read the full [Privacy Policy](PRIVACY.md).

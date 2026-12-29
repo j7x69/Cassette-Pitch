@@ -1,0 +1,765 @@
+/* popup.css — Two-layer Liquid Glass layout for PreservesPitch YT popup */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 348px;
+  min-height: 492px;
+  background: var(--ground);
+  color: var(--label);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+/* ── Monochrome smoked-glass studio backdrop (zero rainbow, soft frosted depth) ── */
+
+.ambient-ground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--ground) 0%, var(--ground-2) 100%);
+  color: var(--studio-beam);
+}
+
+.studio-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .studio-light {
+    display: none;
+  }
+}
+
+/* ── Shell ──────────────────────────────────────────────────────────────── */
+
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 10px;
+  min-height: 492px;
+}
+
+/* ── Floating Liquid Glass Toolbar ──────────────────────────────────────── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 9px 11px;
+  border-radius: var(--r-glass);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--label);
+  background: var(--fill-subtle);
+}
+
+.brand-accent-reel {
+  stroke: var(--label);
+  transition: stroke var(--dur-normal) var(--ease-out);
+}
+
+body.is-enabled .brand-accent-reel {
+  stroke: var(--tint-text);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--label-3);
+  transition: background var(--dur-normal) var(--ease-out);
+}
+
+.status-dot.live {
+  background: var(--status-live-dot);
+}
+
+.status-text {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.chip-btn,
+.icon-btn {
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.chip-btn {
+  min-width: 32px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  width: 28px;
+}
+
+.chip-btn:hover,
+.icon-btn:hover {
+  background: var(--fill);
+}
+
+.chip-btn:active,
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Content Layer (opaque elevated surfaces) ───────────────────────────── */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.card {
+  border-radius: var(--r-card);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow:
+    inset 0 0.5px 0 var(--card-border),
+    inset 0 0 0 0.5px var(--card-outline),
+    var(--card-shadow);
+}
+
+.group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-title {
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+  letter-spacing: 0;
+}
+
+/* ── Signature Hero Card ────────────────────────────────────────────────── */
+
+.hero-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.deck-visual {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.deck-body {
+  fill: var(--surface-2);
+  stroke: var(--separator);
+}
+
+.deck-window {
+  fill: var(--ground);
+}
+
+.reel-outer {
+  stroke: var(--label-2);
+}
+
+.reel-hub {
+  fill: var(--label-2);
+}
+
+.reel-spoke {
+  stroke: var(--label-2);
+}
+
+.deck-bridge {
+  stroke: var(--label-3);
+}
+
+.deck-pin {
+  fill: var(--label-3);
+}
+
+body.is-enabled .reel-outer-accent {
+  stroke: var(--tint-text);
+}
+
+body.is-enabled .reel-hub-accent {
+  fill: var(--tint-text);
+}
+
+@keyframes spin-reel {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+body.is-playing.is-enabled .reel {
+  animation: spin-reel var(--reel-dur, 2.4s) linear infinite;
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--label);
+  line-height: 1.25;
+}
+
+.hero-sub {
+  font-size: 12px;
+  color: var(--label-2);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+body.is-enabled .hero-sub {
+  color: var(--tint-text);
+  font-weight: 500;
+}
+
+/* Accessible iOS-style switch (the one tinted control when ON) */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.switch-track {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  transition: background var(--dur-normal) var(--ease-out);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: var(--thumb-shadow);
+  transition: transform var(--dur-normal) var(--ease-spring), width var(--dur-fast) var(--ease-out);
+}
+
+.switch input:checked + .switch-track {
+  background: var(--tint);
+}
+
+.switch input:checked + .switch-track .switch-thumb {
+  transform: translateX(20px);
+}
+
+.switch:active .switch-thumb {
+  width: 27px;
+}
+
+.switch:active input:checked + .switch-track .switch-thumb {
+  transform: translateX(17px);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2.5px solid var(--tint);
+  outline-offset: 2px;
+}
+
+/* Compact secondary toggle inside Options list */
+.switch-compact .switch-track {
+  width: 40px;
+  height: 24px;
+}
+
+.switch-compact input:checked + .switch-track {
+  background: var(--label-2);
+}
+
+.switch-compact .switch-thumb {
+  width: 20px;
+  height: 20px;
+}
+
+.switch-compact input:checked + .switch-track .switch-thumb {
+  transform: translateX(16px);
+}
+
+.switch-compact:active .switch-thumb {
+  width: 23px;
+}
+
+.switch-compact:active input:checked + .switch-track .switch-thumb {
+  transform: translateX(13px);
+}
+
+.hairline {
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.5px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.readout-divider {
+  width: 0.5px;
+  height: 34px;
+  background: var(--separator);
+}
+
+.readout-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.readout-value {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--label);
+}
+
+.readout-value.accent {
+  color: var(--tint-text);
+}
+
+.readout-value.muted {
+  color: var(--label-3);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.readout-label {
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+/* ── Speed Card ─────────────────────────────────────────────────────────── */
+
+.speed-card {
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: opacity var(--dur-normal) var(--ease-out);
+}
+
+.speed-card.is-disabled .slider-row,
+.speed-card.is-disabled .nudge-row,
+.speed-card.is-disabled .segmented {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider-bound {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.slider-bound:last-child {
+  text-align: right;
+}
+
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(
+    to right,
+    var(--slider-fill, var(--label-2)) 0%,
+    var(--slider-fill, var(--label-2)) var(--pct, 27.27%),
+    var(--fill) var(--pct, 27.27%),
+    var(--fill) 100%
+  );
+  cursor: pointer;
+}
+
+body.is-enabled .speed-slider {
+  --slider-fill: var(--tint);
+}
+
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: var(--thumb-shadow);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.speed-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+}
+
+.speed-slider:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+.nudge-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 6px;
+}
+
+.nudge-btn,
+.reset-btn {
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-subtle);
+  color: var(--label);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.nudge-btn:hover,
+.reset-btn:hover {
+  background: var(--fill);
+}
+
+.nudge-btn:active,
+.reset-btn:active {
+  transform: scale(0.96);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 2.5px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  gap: 1px;
+}
+
+.segmented button {
+  height: 28px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--label-2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-normal) var(--ease-spring),
+              color var(--dur-normal) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.segmented button:hover {
+  color: var(--label);
+}
+
+.segmented button:active {
+  transform: scale(0.94);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--segment-active);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+}
+
+.video-hint {
+  font-size: 11px;
+  color: var(--label-2);
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* ── Inset Grouped Options List ─────────────────────────────────────────── */
+
+.list-group {
+  border-radius: var(--r-card);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  box-shadow:
+    inset 0 0.5px 0 var(--card-border),
+    inset 0 0 0 0.5px var(--card-outline),
+    var(--card-shadow);
+  padding: 5px;
+}
+
+.list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--r-row);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--label);
+}
+
+.list-row + .list-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 48px;
+  right: 10px;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.list-row-btn {
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.list-row-btn:hover {
+  background: var(--fill-subtle);
+}
+
+.list-row-btn:active {
+  transform: scale(0.985);
+}
+
+.list-row-btn:hover::before {
+  background: transparent;
+}
+
+.row-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--fill-subtle);
+  color: var(--label);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.row-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label);
+  line-height: 1.25;
+}
+
+.row-desc {
+  font-size: 11px;
+  color: var(--label-2);
+  margin-top: 1px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-trailing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--fill-subtle);
+  color: var(--label);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.chevron {
+  color: var(--label-3);
+}
+
+/* ── Floating Liquid Glass Footer Dock ──────────────────────────────────── */
+
+.footer-dock {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+}
+
+.footer-meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label);
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.footer-link:hover {
+  background: var(--fill);
+}
+
+.footer-link:active {
+  transform: scale(0.95);
+}

@@ -1,0 +1,116 @@
+/* player-menu.css — Self-contained Flexbox row matching YouTube's Playback speed panel
+   (works identically in both YouTube's classic menu and the new Variable Speed slider panel). */
+
+.ytp-settings-menu .ppyt-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  height: auto !important;
+  padding: 10px 16px 12px !important;
+  margin: 6px 0 0 0 !important;
+  box-sizing: border-box !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: transparent;
+  color: #f1f1f1;
+  font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease;
+}
+
+.ytp-settings-menu .ppyt-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ytp-settings-menu .ppyt-menu-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: -2px;
+}
+
+.ytp-settings-menu .ppyt-row-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ytp-settings-menu .ppyt-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ytp-settings-menu .ppyt-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-accent-reel {
+  stroke: #ff5738;
+}
+
+.ytp-settings-menu .ppyt-label {
+  display: block;
+  color: #f1f1f1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Native-matching toggle pill pinned flush to the right edge */
+.ytp-settings-menu .ppyt-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  flex: 0 0 36px;
+  margin-left: auto;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.28);
+  transition: background-color 160ms ease;
+}
+
+.ytp-settings-menu .ppyt-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #f1f1f1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch {
+  background-color: #d93829;
+}
+
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch-thumb {
+  transform: translateX(16px);
+  background-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ytp-settings-menu .ppyt-menu-item,
+  .ytp-settings-menu .ppyt-switch,
+  .ytp-settings-menu .ppyt-switch-thumb {
+    transition: none;
+  }
+}
