@@ -106,3 +106,7 @@ Cassette Pitch is free, open-source, and ad-free. If it makes your music session
 ## Privacy
 
 Cassette Pitch runs 100% locally and collects zero user data. Read the full [Privacy Policy](PRIVACY.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
