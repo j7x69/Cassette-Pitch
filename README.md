@@ -110,3 +110,7 @@ Cassette Pitch runs 100% locally and collects zero user data. Read the full [Pri
 ## License
 
 Released under the [MIT License](LICENSE).
+
+<p align="center">
+  <img src="https://count.getloli.com/@j7x69.Cassette-Pitch?theme=booru-lewd" alt="Visitor Counter" />
+</p>
