@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cassette Pitch — Pitch & Speed for YouTube",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Cassette-style pitch shifting for YouTube with fine speed control, semitone readout, shortcut, and built-in speed menu toggle.",
   "permissions": ["storage"],
   "host_permissions": ["*://*.youtube.com/*"],
@@ -35,6 +35,12 @@
       "run_at": "document_end"
     }
   ],
+  "web_accessible_resources": [
+    {
+      "resources": ["pitch-worklet.js"],
+      "matches": ["*://*.youtube.com/*"]
+    }
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -44,7 +50,7 @@
         "default": "Alt+Shift+P",
         "mac": "Alt+Shift+P"
       },
-      "description": "Toggle Cassette Effect (preservesPitch off/on)"
+      "description": "Toggle Cassette Pitch (or Transpose bypass)"
     }
   }
 }

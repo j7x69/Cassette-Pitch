@@ -72,8 +72,8 @@ html, body {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 12px 10px;
+  gap: 8px;
+  padding: 9px 12px 9px;
   min-height: 492px;
 }
 
@@ -84,7 +84,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px 9px 11px;
+  padding: 8px 10px 8px 11px;
   border-radius: var(--r-glass);
 }
 
@@ -207,7 +207,7 @@ body.is-enabled .brand-accent-reel {
 .content {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
 }
 
@@ -225,7 +225,14 @@ body.is-enabled .brand-accent-reel {
 .group-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
 }
 
 .section-title {
@@ -236,13 +243,42 @@ body.is-enabled .brand-accent-reel {
   letter-spacing: 0;
 }
 
+.section-reset-btn {
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--label-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.section-reset-btn[hidden] {
+  display: none;
+}
+
+.section-reset-btn:hover {
+  background: var(--fill);
+  color: var(--label);
+}
+
+.section-reset-btn:active {
+  transform: scale(0.9) rotate(-35deg);
+}
+
 /* ── Signature Hero Card ────────────────────────────────────────────────── */
 
 .hero-card {
-  padding: 12px 14px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hero-top {
@@ -614,6 +650,258 @@ body.is-enabled .speed-slider {
   line-height: 1.35;
 }
 
+.drm-hint {
+  color: var(--tint-text);
+  font-weight: 500;
+}
+
+/* ── Advanced Transpose Card (replaces Speed card when Advanced mode ON) ── */
+
+.transpose-card {
+  padding: 6px 11px;
+  display: flex;
+  flex-direction: column;
+  transition: opacity var(--dur-normal) var(--ease-out);
+}
+
+.transpose-card[hidden],
+.speed-card[hidden] {
+  display: none;
+}
+
+.transpose-card.is-disabled .t-row {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.t-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px 1fr 116px;
+  align-items: center;
+  gap: 5px;
+  min-height: 37px;
+  padding: 4px 0;
+}
+
+.t-row + .t-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.t-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-val {
+  justify-self: end;
+  border: 0;
+  border-radius: 7px;
+  padding: 2px 5px;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.t-val:hover {
+  background: var(--fill-subtle);
+}
+
+.t-val.is-accent {
+  color: var(--tint-text);
+}
+
+.t-val-tune {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.t-val-tune .t-cents {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.t-val-tune.is-accent .t-hz {
+  color: var(--tint-text);
+}
+
+.t-speed-vals {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.t-bpm-btn {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  border: 0.5px solid var(--separator);
+  background: var(--fill-subtle);
+  color: var(--label-2);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+.t-bpm-btn:hover {
+  background: var(--fill);
+  color: var(--label);
+}
+
+.t-bpm-btn:active {
+  transform: scale(0.94);
+}
+
+.t-bpm-btn.has-bpm {
+  color: var(--label);
+  font-weight: 600;
+}
+
+.t-bpm-btn.is-tapping {
+  border-color: var(--tint);
+  color: var(--tint-text);
+  background: var(--tint-soft);
+}
+
+.t-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--fill-subtle);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+
+.t-step {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--label-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.t-step:hover {
+  background: var(--fill);
+  color: var(--label);
+}
+
+.t-step:active {
+  transform: scale(0.88);
+}
+
+.t-range-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 22px;
+}
+
+/* Subtle center / 100% reference tick behind slider thumb */
+.t-range-wrap::before {
+  content: '';
+  position: absolute;
+  left: var(--origin, 50%);
+  top: 50%;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+  background: var(--label-3);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.t-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(
+    to right,
+    var(--fill) 0%,
+    var(--fill) var(--fill-start, 50%),
+    var(--t-fill, var(--label-2)) var(--fill-start, 50%),
+    var(--t-fill, var(--label-2)) var(--fill-end, 50%),
+    var(--fill) var(--fill-end, 50%),
+    var(--fill) 100%
+  );
+  cursor: pointer;
+}
+
+body.is-enabled .t-slider {
+  --t-fill: var(--tint);
+}
+
+.t-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: var(--thumb-shadow);
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+body.is-enabled .t-slider.is-active::-webkit-slider-thumb {
+  background: var(--tint);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.t-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.t-slider:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+.transpose-card .video-hint {
+  padding: 2px 0 4px;
+}
+
 /* ── Inset Grouped Options List ─────────────────────────────────────────── */
 
 .list-group {
@@ -625,7 +913,7 @@ body.is-enabled .speed-slider {
     inset 0 0.5px 0 var(--card-border),
     inset 0 0 0 0.5px var(--card-outline),
     var(--card-shadow);
-  padding: 5px;
+  padding: 4px 5px;
 }
 
 .list-row {
@@ -634,7 +922,7 @@ body.is-enabled .speed-slider {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 7px 10px;
+  padding: 5.5px 10px;
   border: 0;
   border-radius: var(--r-row);
   background: transparent;

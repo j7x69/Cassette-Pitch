@@ -1,22 +1,38 @@
-// content-main.js — Runs in YouTube's MAIN world (MV3 world: "MAIN", zero extra permissions).
-// 1. Guards HTMLMediaElement.prototype.preservesPitch while Cassette Effect is ON so YouTube
-//    cannot silently reset pitch preservation during speed changes.
-// 2. Calls YouTube's #movie_player.setPlaybackRate() so YouTube's native Playback speed UI stays synced.
-// 3. Re-pushes SetPreservesPitch(false) via a synchronous true->false pulse (NO currentTime seek)
-//    whenever speed changes or playback starts, preventing Chromium from sticking on preservesPitch=true
-//    without causing keyframe seek stutter.
+// content-main.js — Runs in YouTube / YouTube Music MAIN world (MV3 world: "MAIN").
+// Strict 3-state engine isolation (click-free, zero audio pops):
+//   'off'       -> Completely idle. Zero preservesPitch interception, zero timers.
+//   'cassette'  -> Standard mode ON: locks preservesPitch = false (no 16ms gaps, no mid-drag flips).
+//   'transpose' -> Advanced mode ON: locks preservesPitch = true so speed changes tempo only.
+// Also syncs speed with #movie_player.setPlaybackRate() and persists non-1x speed across track skips on YTM.
 
 (function () {
   'use strict';
 
   const PITCH_PROPS = ['preservesPitch', 'mozPreservesPitch', 'webkitPreservesPitch'];
+  const IS_YTM = location.hostname === 'music.youtube.com';
   const nativeSetters = {};
   const nativeGetters = {};
 
-  let cassetteEnabled = false;
-  let settleTimer = null;
+  let activeEngine = 'off'; // 'off' | 'cassette' | 'transpose'
+  let ytmDesiredRate = null;
+  let isApplyingYtmRate = false;
+  let resumeSettleTimer = null;
+  let wasPaused = false;
 
-  // Wrap pitch setters once so YouTube scripts cannot overwrite preservesPitch = false while ON
+  function normalizeEngine(val) {
+    if (val === 'cassette' || val === 'transpose') return val;
+    return 'off';
+  }
+
+  function getActiveEngine() {
+    const attr = document.documentElement && document.documentElement.dataset.ppytEngine;
+    if (attr === 'off' || attr === 'cassette' || attr === 'transpose') {
+      return attr;
+    }
+    return activeEngine;
+  }
+
+  // Wrap pitch setters once; pass-through untouched when engine === 'off'
   for (const prop of PITCH_PROPS) {
     const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, prop);
     if (!desc || typeof desc.set !== 'function' || desc.configurable === false) continue;
@@ -31,17 +47,18 @@
         return nativeGetters[prop] ? nativeGetters[prop].call(this) : undefined;
       },
       set(value) {
-        const enforced = isEnabled() && this && this.nodeName === 'VIDEO' ? false : value;
+        let enforced = value;
+        if (this && this.nodeName === 'VIDEO') {
+          const eng = getActiveEngine();
+          if (eng === 'cassette') {
+            enforced = false;
+          } else if (eng === 'transpose') {
+            enforced = true;
+          }
+        }
         nativeSetters[prop].call(this, enforced);
       },
     });
-  }
-
-  function isEnabled() {
-    const attr = document.documentElement && document.documentElement.dataset.ppytEnabled;
-    if (attr === '1') return true;
-    if (attr === '0') return false;
-    return cassetteEnabled;
   }
 
   function readPitchNative(video) {
@@ -65,9 +82,8 @@
     }
   }
 
-  // Synchronous !preserve -> preserve transition guarantees Blink bypasses its
-  // `if (preserves_pitch_ == value) return;` no-op and pushes SetPreservesPitch to WebMediaPlayer
-  // without touching video.currentTime (zero seek stutter).
+  // Synchronous !preserve -> preserve pulse (0ms gap, zero audible click) used ONLY on
+  // mode transitions or post-pause resume, NEVER repeatedly during speed slider drags.
   function applyPitchNative(video, preserve, forcePulse) {
     if (!video || video.nodeName !== 'VIDEO') return;
     if (forcePulse) {
@@ -80,21 +96,11 @@
     }
   }
 
-  function applyPitchAll(forcePulse) {
-    const preserve = !isEnabled();
-    document.querySelectorAll('video').forEach((v) => applyPitchNative(v, preserve, forcePulse));
-  }
-
-  function schedulePitchSettle() {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => {
-      settleTimer = null;
-      if (!isEnabled()) return;
-      const target = getPrimaryVideo();
-      if (target) {
-        applyPitchNative(target, false, true);
-      }
-    }, 60);
+  function clearResumeTimer() {
+    if (resumeSettleTimer !== null) {
+      clearTimeout(resumeSettleTimer);
+      resumeSettleTimer = null;
+    }
   }
 
   function getPlayer() {
@@ -112,6 +118,48 @@
     return playing || videos[0];
   }
 
+  // Single click-free synchronous settle ONLY after pause->play or new media load in Cassette mode
+  function scheduleCassetteResumeSettle(video) {
+    clearResumeTimer();
+    if (getActiveEngine() !== 'cassette') return;
+    resumeSettleTimer = setTimeout(() => {
+      resumeSettleTimer = null;
+      if (getActiveEngine() !== 'cassette') return;
+      const target = video && video.isConnected ? video : getPrimaryVideo();
+      if (target && !target.paused) {
+        applyPitchNative(target, false, true);
+      }
+    }, 80);
+  }
+
+  function transitionEngine(nextEngine) {
+    const prev = activeEngine;
+    const next = normalizeEngine(nextEngine);
+    activeEngine = next;
+    clearResumeTimer();
+
+    if (next === 'off') {
+      // Only restore preservesPitch = true if leaving Cassette mode or a video is still false
+      const videos = document.querySelectorAll('video');
+      videos.forEach((v) => {
+        if (prev === 'cassette' || readPitchNative(v) === false) {
+          applyPitchNative(v, true, true);
+        }
+      });
+      return;
+    }
+
+    const desiredPreserve = next === 'transpose'; // false for 'cassette', true for 'transpose'
+    const shouldPulse = prev !== next;
+    document.querySelectorAll('video').forEach((v) => applyPitchNative(v, desiredPreserve, shouldPulse));
+    if (shouldPulse && next === 'cassette') {
+      const primary = getPrimaryVideo();
+      if (primary && !primary.paused) {
+        scheduleCassetteResumeSettle(primary);
+      }
+    }
+  }
+
   function clampRate(rate) {
     const num = Number(rate);
     if (!Number.isFinite(num)) return 1.0;
@@ -127,14 +175,33 @@
     }
   }
 
+  function enforceYtmDesiredRate(video) {
+    if (!IS_YTM || ytmDesiredRate === null || !video || video.nodeName !== 'VIDEO') return;
+    if (isApplyingYtmRate) return;
+    if (Math.abs(video.playbackRate - ytmDesiredRate) <= 0.005) return;
+
+    isApplyingYtmRate = true;
+    try {
+      const player = getPlayer();
+      if (player && typeof player.setPlaybackRate === 'function') {
+        try {
+          player.setPlaybackRate(ytmDesiredRate);
+        } catch {
+          // Direct fallback below
+        }
+      }
+      if (Math.abs(video.playbackRate - ytmDesiredRate) > 0.005) {
+        video.playbackRate = ytmDesiredRate;
+      }
+    } finally {
+      isApplyingYtmRate = false;
+    }
+  }
+
   document.addEventListener('ppyt:sync', (evt) => {
     const data = parseDetail(evt);
-    if (data && typeof data.enabled === 'boolean') {
-      cassetteEnabled = data.enabled;
-    } else {
-      cassetteEnabled = isEnabled();
-    }
-    applyPitchAll(true);
+    const next = data && data.engine ? normalizeEngine(data.engine) : getActiveEngine();
+    transitionEngine(next);
   });
 
   document.addEventListener('ppyt:set-speed', (evt) => {
@@ -142,44 +209,48 @@
     const data = parseDetail(evt) || (rawFallback ? parseDetail({ detail: rawFallback }) : null);
     if (!data) return;
 
-    if (typeof data.enabled === 'boolean') {
-      cassetteEnabled = data.enabled;
-    } else {
-      cassetteEnabled = isEnabled();
+    if (data.engine) {
+      activeEngine = normalizeEngine(data.engine);
     }
 
-    const enabled = isEnabled();
+    const eng = getActiveEngine();
     const rate = clampRate(data.rate);
     const video = getPrimaryVideo();
     let ytSynced = false;
 
-    if (video) {
-      applyPitchNative(video, !enabled, enabled);
+    if (IS_YTM) {
+      // Only guard YTM speed when user actively chooses non-1.0x; reset to 1.0x returns to idle
+      ytmDesiredRate = Math.abs(rate - 1.0) > 0.005 ? rate : null;
     }
 
-    // Sync YouTube's internal player state & Settings -> Playback speed UI first
+    // Ensure preservesPitch matches engine WITHOUT pulsing mid-drag (zero click/pop)
+    if (video && eng !== 'off') {
+      applyPitchNative(video, eng === 'transpose', false);
+    }
+
     const player = getPlayer();
-    if (player && typeof player.setPlaybackRate === 'function') {
-      try {
-        player.setPlaybackRate(rate);
-        if (video && Math.abs(video.playbackRate - rate) <= 0.005) {
-          ytSynced = true;
+    isApplyingYtmRate = true;
+    try {
+      if (player && typeof player.setPlaybackRate === 'function') {
+        try {
+          player.setPlaybackRate(rate);
+          if (video && Math.abs(video.playbackRate - rate) <= 0.005) {
+            ytSynced = true;
+          }
+        } catch {
+          // Fallback to direct video.playbackRate below
         }
-      } catch {
-        // Fallback to direct video.playbackRate below
       }
+
+      if (video && Math.abs(video.playbackRate - rate) > 0.005) {
+        video.playbackRate = rate;
+      }
+    } finally {
+      isApplyingYtmRate = false;
     }
 
-    // If YouTube snapped or refused an intermediate/non-preset speed, force exact rate on <video>
-    if (video && Math.abs(video.playbackRate - rate) > 0.005) {
-      video.playbackRate = rate;
-    }
-
-    if (video) {
-      applyPitchNative(video, !enabled, enabled);
-      if (enabled) {
-        schedulePitchSettle(video);
-      }
+    if (video && eng !== 'off') {
+      applyPitchNative(video, eng === 'transpose', false);
     }
 
     const resultJson = JSON.stringify({
@@ -187,7 +258,7 @@
       ok: Boolean(video),
       ytSynced,
       playbackRate: video ? clampRate(video.playbackRate) : rate,
-      preservesPitch: video ? readPitchNative(video) : !enabled,
+      preservesPitch: video ? readPitchNative(video) : eng !== 'cassette',
     });
     if (document.documentElement) {
       document.documentElement.dataset.ppytRes = resultJson;
@@ -195,33 +266,75 @@
     document.dispatchEvent(new CustomEvent('ppyt:speed-result', { detail: resultJson }));
   });
 
-  // Re-assert preservesPitch across native YouTube speed changes and source swaps (zero seek)
+  // Never pulse preservesPitch on ratechange (avoids clicking/popping during speed adjustments)
   document.addEventListener(
     'ratechange',
     (e) => {
       const video = e.target;
-      if (!video || video.nodeName !== 'VIDEO' || !isEnabled()) return;
-      applyPitchNative(video, false, false);
-      schedulePitchSettle(video);
+      if (!video || video.nodeName !== 'VIDEO') return;
+
+      if (IS_YTM && ytmDesiredRate !== null && !isApplyingYtmRate) {
+        if (Math.abs(video.playbackRate - ytmDesiredRate) > 0.005) {
+          enforceYtmDesiredRate(video);
+        }
+      }
+
+      const eng = getActiveEngine();
+      if (eng === 'off') return;
+      applyPitchNative(video, eng === 'transpose', false);
     },
     true
   );
 
-  ['play', 'playing', 'loadedmetadata', 'loadeddata', 'durationchange'].forEach((evtName) => {
-    document.addEventListener(
-      evtName,
-      (e) => {
-        if (e.target && e.target.nodeName === 'VIDEO' && isEnabled()) {
-          applyPitchNative(e.target, false, evtName === 'loadedmetadata' || evtName === 'playing');
-        }
-      },
-      true
-    );
-  });
+  document.addEventListener(
+    'pause',
+    (e) => {
+      if (e.target && e.target.nodeName === 'VIDEO') {
+        wasPaused = true;
+        clearResumeTimer();
+      }
+    },
+    true
+  );
 
-  // Signal isolated-world content.js that MAIN bridge is live
+  ['loadstart', 'loadedmetadata', 'loadeddata', 'durationchange', 'play', 'playing', 'seeked'].forEach(
+    (evtName) => {
+      document.addEventListener(
+        evtName,
+        (e) => {
+          const video = e.target;
+          if (!video || video.nodeName !== 'VIDEO') return;
+
+          if (IS_YTM && ytmDesiredRate !== null) {
+            enforceYtmDesiredRate(video);
+          }
+
+          const eng = getActiveEngine();
+          if (eng === 'off') return;
+
+          const desiredPreserve = eng === 'transpose';
+          if (evtName === 'loadedmetadata') {
+            applyPitchNative(video, desiredPreserve, true);
+            if (eng === 'cassette') scheduleCassetteResumeSettle(video);
+          } else if (evtName === 'playing') {
+            const resuming = wasPaused;
+            wasPaused = false;
+            applyPitchNative(video, desiredPreserve, resuming && eng === 'cassette');
+            if (resuming && eng === 'cassette') {
+              scheduleCassetteResumeSettle(video);
+            }
+          } else {
+            applyPitchNative(video, desiredPreserve, false);
+          }
+        },
+        true
+      );
+    }
+  );
+
   if (document.documentElement) {
     document.documentElement.dataset.ppytBridge = '1';
+    document.documentElement.dataset.ppytEngine = 'off';
   }
   document.dispatchEvent(new CustomEvent('ppyt:bridge-ready'));
 })();

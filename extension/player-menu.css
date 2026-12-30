@@ -1,5 +1,6 @@
-/* player-menu.css — Self-contained Flexbox row matching YouTube's Playback speed panel
-   (works identically in both YouTube's classic menu and the new Variable Speed slider panel). */
+/* player-menu.css — Native-feeling controls for:
+   1. YouTube Settings -> Playback speed toggle row
+   2. YouTube Music player-bar speed button & floating popover (next to Volume) */
 
 .ytp-settings-menu .ppyt-menu-item {
   display: flex !important;
@@ -28,20 +29,24 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-.ytp-settings-menu .ppyt-menu-item:focus-visible {
+.ytp-settings-menu .ppyt-menu-item:focus-visible,
+.ppyt-ytm-speed-btn:focus-visible,
+.ppyt-ytm-toggle-row:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.85);
   outline-offset: -2px;
 }
 
-.ytp-settings-menu .ppyt-row-left {
+.ytp-settings-menu .ppyt-row-left,
+.ppyt-ytm-popover .ppyt-row-left {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 11px !important;
   min-width: 0;
   flex: 1 1 auto;
 }
 
-.ytp-settings-menu .ppyt-icon {
+.ytp-settings-menu .ppyt-icon,
+.ppyt-ytm-popover .ppyt-icon {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -51,17 +56,20 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-.ytp-settings-menu .ppyt-icon svg {
+.ytp-settings-menu .ppyt-icon svg,
+.ppyt-ytm-popover .ppyt-icon svg {
   display: block;
   width: 20px;
   height: 20px;
 }
 
-.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-accent-reel {
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-accent-reel,
+.ppyt-ytm-toggle-row[aria-checked="true"] .ppyt-accent-reel {
   stroke: #ff5738;
 }
 
-.ytp-settings-menu .ppyt-label {
+.ytp-settings-menu .ppyt-label,
+.ppyt-ytm-popover .ppyt-label {
   display: block;
   color: #f1f1f1;
   font-size: 13px;
@@ -73,7 +81,8 @@
 }
 
 /* Native-matching toggle pill pinned flush to the right edge */
-.ytp-settings-menu .ppyt-switch {
+.ytp-settings-menu .ppyt-switch,
+.ppyt-ytm-popover .ppyt-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -86,7 +95,8 @@
   transition: background-color 160ms ease;
 }
 
-.ytp-settings-menu .ppyt-switch-thumb {
+.ytp-settings-menu .ppyt-switch-thumb,
+.ppyt-ytm-popover .ppyt-switch-thumb {
   position: absolute;
   top: 3px;
   left: 3px;
@@ -98,19 +108,227 @@
   transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch {
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch,
+.ppyt-ytm-toggle-row[aria-checked="true"] .ppyt-switch {
   background-color: #d93829;
 }
 
-.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch-thumb {
+.ytp-settings-menu .ppyt-menu-item[aria-checked="true"] .ppyt-switch-thumb,
+.ppyt-ytm-toggle-row[aria-checked="true"] .ppyt-switch-thumb {
   transform: translateX(16px);
   background-color: #ffffff;
+}
+
+/* ── YouTube Music Player Bar Speed Button (beside 3-dot menu) ──────────── */
+
+.ppyt-ytm-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 42px;
+  padding: 0 9px;
+  margin: 0 0 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f1f1;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.ppyt-ytm-speed-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ppyt-ytm-speed-btn:active {
+  transform: scale(0.95);
+}
+
+.ppyt-ytm-speed-btn.is-active {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ppyt-ytm-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5738;
+  flex-shrink: 0;
+}
+
+.ppyt-ytm-speed-btn.is-pitch-on .ppyt-ytm-dot {
+  display: inline-block;
+}
+
+/* ── YouTube Music Floating Speed & Pitch Popover ───────────────────────── */
+
+.ppyt-ytm-popover {
+  position: fixed;
+  z-index: 2147483640;
+  width: 280px;
+  padding: 14px 14px 8px;
+  border-radius: 18px;
+  background: rgba(24, 24, 28, 0.94);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  color: #f5f5f7;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-sizing: border-box;
+}
+
+.ppyt-ytm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ppyt-ytm-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f5f5f7;
+}
+
+.ppyt-ytm-readout {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ff7256;
+}
+
+.ppyt-ytm-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ppyt-ytm-step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+
+.ppyt-ytm-step-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ppyt-ytm-step-btn:active {
+  transform: scale(0.92);
+}
+
+.ppyt-ytm-step-btn:focus,
+.ppyt-ytm-preset:focus,
+.ppyt-ytm-slider:focus {
+  outline: none;
+}
+
+.ppyt-ytm-step-btn:focus-visible,
+.ppyt-ytm-preset:focus-visible,
+.ppyt-ytm-slider:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.78);
+  outline-offset: 2px;
+}
+
+.ppyt-ytm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #d93b26 0%,
+    #d93b26 var(--pct, 27.27%),
+    rgba(255, 255, 255, 0.22) var(--pct, 27.27%),
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.ppyt-ytm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ppyt-ytm-presets {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.ppyt-ytm-preset {
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #d4d4dc;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ppyt-ytm-preset:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.ppyt-ytm-preset.is-selected {
+  background: #ffffff;
+  color: #111114;
+}
+
+.ppyt-ytm-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px 6px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ytp-settings-menu .ppyt-menu-item,
   .ytp-settings-menu .ppyt-switch,
-  .ytp-settings-menu .ppyt-switch-thumb {
+  .ytp-settings-menu .ppyt-switch-thumb,
+  .ppyt-ytm-speed-btn,
+  .ppyt-ytm-step-btn,
+  .ppyt-ytm-preset {
     transition: none;
   }
 }

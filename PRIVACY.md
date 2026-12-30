@@ -16,17 +16,19 @@ Cassette Pitch requests only the minimum permissions required to perform its sin
 
 - **`storage` (`chrome.storage.sync`)**  
   Used strictly to save your local extension preferences:
-  - `preservesPitchEnabled` — whether Cassette Pitch (`preservesPitch = false`) is toggled ON or OFF
-  - `showMenuToggle` — whether to display the Cassette Pitch switch inside YouTube's Playback speed menu
+  - `preservesPitchEnabled` — whether Standard Cassette Pitch (`preservesPitch = false`) is toggled ON or OFF
+  - `advancedMode` — whether Advanced Transpose mode (per-tab ±12 st, 415–466 Hz tuning & Tap BPM) is enabled in Options
+  - `showMenuToggle` — whether to display on-player controls (YouTube Speed menu switch & YouTube Music player-bar speed button)
   - `language` — preferred popup language (`auto`, `en`, or `vi`)
   - `theme` — preferred appearance (`auto`, `light`, or `dark`)  
-  These settings are managed by Chrome's built-in sync storage for your own browser profile and are never accessible to the developer or any third party.
+  Per-tab Transpose & fine-tuning offsets live only in page memory and are cleared when the tab closes. Synced settings are managed by Chrome's built-in sync storage for your own browser profile and are never accessible to the developer or any third party.
 
 - **Host access (`*://*.youtube.com/*`)**  
   Used solely on YouTube and YouTube Music pages to:
-  - Toggle HTML5 `<video>.preservesPitch` (`false` when Cassette Pitch is ON, `true` when OFF)
-  - Read and update playback speed on the active video when you use the popup controls, keeping YouTube's native player speed in sync
-  - Optionally render the **Cassette Pitch** switch inside YouTube's Settings → Playback speed menu
+  - Toggle HTML5 `<video>.preservesPitch` (`false` in Standard Cassette mode, `true` in Advanced mode)
+  - Optionally run local in-browser Web Audio (`pitch-worklet.js` AudioWorklet) for real-time pitch shifting in Advanced mode — audio never leaves your device
+  - Read, persist across track skips on YouTube Music, and synchronize playback speed on the active video
+  - Optionally render the **Cassette Pitch** switch inside YouTube's Settings → Playback speed menu and the speed pill/popover beside the 3-dot menu in YouTube Music's player bar
 
 ## 3. Compliance with Chrome Web Store User Data Policy
 The Extension does not handle or transfer any personal or sensitive user data. All preference data remains strictly within your browser's local/synced `chrome.storage` area and is used exclusively to provide the user-facing functionality of Cassette Pitch.
